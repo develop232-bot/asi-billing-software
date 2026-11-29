@@ -50,6 +50,7 @@ namespace AsiErp.ViewModels
         private double _purchaseRate = 0;
         private double _gstPercent = 0;
         private double _stock = 0;
+        private double _currentTotalStock = 0;
         private double _reorderLevel = 0;
         private string _hsnCode = "";
         private bool _isSaving;
@@ -394,8 +395,8 @@ namespace AsiErp.ViewModels
 
         public double Stock
         {
-            get => _stock;
-            set => SetField(ref _stock, value);
+            get => _currentTotalStock;
+            set => SetField(ref _currentTotalStock, value);
         }
 
         public double ReorderLevel
@@ -692,6 +693,9 @@ namespace AsiErp.ViewModels
             OnPropertyChanged(nameof(TopSaveButtonText));
             OnPropertyChanged(nameof(IsInwardAdditionMode));
             OnPropertyChanged(nameof(IsSkuReadOnly));
+            OnPropertyChanged(nameof(Quantity));
+            OnPropertyChanged(nameof(Stock));
+            OnPropertyChanged(nameof(CostPrice));
             OnPropertyChanged(nameof(ExistingRecordNotice));
             OnPropertyChanged(nameof(CanChangeType));
             OnPropertyChanged(nameof(IsSuggestionsOpen));
@@ -1171,6 +1175,9 @@ namespace AsiErp.ViewModels
             OnPropertyChanged(nameof(TopSaveButtonText));
             OnPropertyChanged(nameof(IsInwardAdditionMode));
             OnPropertyChanged(nameof(IsSkuReadOnly));
+            OnPropertyChanged(nameof(Quantity));
+            OnPropertyChanged(nameof(Stock));
+            OnPropertyChanged(nameof(CostPrice));
         }
 
         public void SelectSuggestion(ItemSuggestionOption? suggestion)
