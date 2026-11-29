@@ -4,7 +4,8 @@
         Title="Work Order" Height="780" Width="1100" MinHeight="560" MinWidth="880"
         WindowStartupLocation="CenterOwner" Background="#F1F3F7">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
         <Grid Margin="22">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -337,11 +338,27 @@
                     <Button Content="Cancel" Click="Cancel_Click" Height="36" Padding="16,0" Background="White" BorderBrush="#E1E5EC" Margin="0,0,10,0" Cursor="Hand">
                         <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
                     </Button>
-                    <Button Content="Save Work Order" Click="Save_Click" Height="36" Padding="18,0" Background="#172443" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand">
+                    <Button x:Name="BtnSaveOrder" Content="Save Work Order" Click="Save_Click" Height="36" Padding="18,0" Background="#172443" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand">
                         <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
                     </Button>
                 </StackPanel>
             </DockPanel>
         </Grid>
-    </ScrollViewer>
+        </ScrollViewer>
+
+        <!-- Loading Overlay -->
+        <Grid x:Name="LoadingOverlay" Visibility="Collapsed" Background="#990F172A">
+            <Border Background="White" CornerRadius="14" Padding="28,24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MinWidth="320" BorderBrush="#E2E8F0" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Color="#0F172A" Opacity="0.22"/>
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Height="6" Width="240" Foreground="#172443" Background="#E2E8F0" Margin="0,0,0,14"/>
+                    <TextBlock x:Name="TxtLoadingTitle" Text="Saving Work Order..." FontSize="15" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtLoadingSubtitle" Text="Updating production, inventory &amp; database..." FontSize="11.5" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
 </Window>

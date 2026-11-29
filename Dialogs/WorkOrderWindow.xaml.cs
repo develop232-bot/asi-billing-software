@@ -456,9 +456,31 @@ namespace AsiErp.Dialogs
                 IsDone = _isEdit ? _existingOrder!.IsDone : false
             };
 
-            await _dataService.SaveWorkOrderAsync(wo, !_isEdit);
-            DialogResult = true;
-            Close();
+            BtnSaveOrder.IsEnabled = false;
+            if (BtnDeleteOrder != null) BtnDeleteOrder.IsEnabled = false;
+            TxtLoadingTitle.Text = (status == "Completed" || status == "Completed This Month")
+                ? "Completing Work Order..."
+                : "Saving Work Order...";
+            TxtLoadingSubtitle.Text = $"Recording '{orderNo}', updating inventory & syncing live database...";
+            LoadingOverlay.Visibility = Visibility.Visible;
+
+            try
+            {
+                await System.Threading.Tasks.Task.Delay(80);
+                await _dataService.SaveWorkOrderAsync(wo, !_isEdit);
+                DialogResult = true;
+                Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to save work order: {ex.Message}", "Save Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+                BtnSaveOrder.IsEnabled = true;
+                if (BtnDeleteOrder != null) BtnDeleteOrder.IsEnabled = true;
+            }
         }
 
         private async void Delete_Click(object sender, RoutedEventArgs e)
@@ -471,9 +493,29 @@ namespace AsiErp.Dialogs
                 MessageBoxImage.Warning);
             if (res == MessageBoxResult.Yes)
             {
-                await _dataService.DeleteWorkOrderAsync(_existingOrder.Id);
-                DialogResult = true;
-                Close();
+                BtnSaveOrder.IsEnabled = false;
+                if (BtnDeleteOrder != null) BtnDeleteOrder.IsEnabled = false;
+                TxtLoadingTitle.Text = "Deleting Work Order...";
+                TxtLoadingSubtitle.Text = $"Removing '{_existingOrder.OrderNo}' & restoring raw materials...";
+                LoadingOverlay.Visibility = Visibility.Visible;
+
+                try
+                {
+                    await System.Threading.Tasks.Task.Delay(80);
+                    await _dataService.DeleteWorkOrderAsync(_existingOrder.Id);
+                    DialogResult = true;
+                    Close();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Failed to delete work order: {ex.Message}", "Delete Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                finally
+                {
+                    LoadingOverlay.Visibility = Visibility.Collapsed;
+                    BtnSaveOrder.IsEnabled = true;
+                    if (BtnDeleteOrder != null) BtnDeleteOrder.IsEnabled = true;
+                }
             }
         }
 
