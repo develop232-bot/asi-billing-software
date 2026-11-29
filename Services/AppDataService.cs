@@ -793,18 +793,54 @@ namespace AsiErp.Services
                 else WorkOrders.Insert(0, wo);
             }
 
-            if (wo.Status == "Completed" && !wo.IsDone)
+            if ((wo.Status == "Completed" || wo.Status == "Completed This Month") && !wo.IsDone)
             {
                 wo.IsDone = true;
+                string today = DateTime.Now.ToString("yyyy-MM-dd");
                 foreach (var it in wo.Items)
                 {
-                    var p = Products.FirstOrDefault(x => x.Id == it.ProductId || x.Name.Equals(it.ProductName, StringComparison.OrdinalIgnoreCase));
-                    if (p != null)
+                    if (it.Qty <= 0) continue;
+
+                    var existingProd = (!string.IsNullOrEmpty(it.ProductId) ? Products.FirstOrDefault(x => x.Id == it.ProductId) : null)
+                        ?? Products.FirstOrDefault(x => x.Name.Equals(it.ProductName, StringComparison.OrdinalIgnoreCase) &&
+                            (string.IsNullOrWhiteSpace(it.Size) || string.Equals(x.SizesDisplay, it.Size.Trim(), StringComparison.OrdinalIgnoreCase)))
+                        ?? Products.FirstOrDefault(x => x.Name.Equals(it.ProductName, StringComparison.OrdinalIgnoreCase));
+
+                    double itemCost = it.CostPrice > 0 ? it.CostPrice : (existingProd?.Cost ?? 0);
+                    string sku = !string.IsNullOrWhiteSpace(existingProd?.Sku) ? existingProd.Sku : GetNextSku("mfg");
+                    string category = !string.IsNullOrWhiteSpace(existingProd?.Category) ? existingProd.Category : "Shoe";
+                    string barcode = !string.IsNullOrWhiteSpace(existingProd?.Barcode) ? existingProd.Barcode : GetNextUniqueBarcode("mfg", category, null, sku);
+                    var sizesList = !string.IsNullOrWhiteSpace(it.Size)
+                        ? new List<string> { it.Size.Trim() }
+                        : (existingProd?.Sizes != null ? new List<string>(existingProd.Sizes) : new List<string>());
+
+                    var finishedRecord = new ProductItem
                     {
-                        p.Stock += it.Qty;
-                        if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("products", p.Id, p);
-                        if (Firebase != null) { try { await Firebase.SaveProductAsync(p); } catch { } }
-                    }
+                        Id = "p_" + Guid.NewGuid().ToString("N")[..8],
+                        CreatedAt = today,
+                        Name = !string.IsNullOrWhiteSpace(it.ProductName) ? it.ProductName.Trim() : (existingProd?.Name ?? "Finished Product"),
+                        Sku = sku,
+                        Barcode = barcode,
+                        Hsn = existingProd?.Hsn ?? "6403",
+                        Category = category,
+                        SourceType = "M",
+                        Unit = !string.IsNullOrWhiteSpace(it.Unit) ? it.Unit.Trim() : (existingProd?.Unit ?? "pair"),
+                        Sizes = sizesList,
+                        Cost = itemCost,
+                        RetailPrice = existingProd?.RetailPrice ?? 0,
+                        BulkPrice = existingProd?.BulkPrice ?? 0,
+                        DomesticPrice = existingProd?.DomesticPrice ?? 0,
+                        ExportPrice = existingProd?.ExportPrice ?? 0,
+                        ReorderLevel = existingProd?.ReorderLevel ?? 0,
+                        Gst = existingProd?.Gst ?? 5,
+                        Stock = it.Qty,
+                        RegisteredQty = it.Qty,
+                        Bom = existingProd?.Bom != null ? new List<BomItem>(existingProd.Bom) : new List<BomItem>()
+                    };
+
+                    Products.Insert(0, finishedRecord);
+                    if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("products", finishedRecord.Id, finishedRecord);
+                    if (Firebase != null) { try { await Firebase.SaveProductAsync(finishedRecord); } catch { } }
                 }
             }
 

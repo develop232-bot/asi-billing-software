@@ -95,6 +95,11 @@ namespace AsiErp.Dialogs
                 {
                     DpEndDate.SelectedDate = DateTime.Now;
                 }
+                if (CostPriceNoticeBorder != null)
+                {
+                    bool isComp = status == "Completed" || status == "Completed This Month";
+                    CostPriceNoticeBorder.Visibility = isComp ? Visibility.Visible : Visibility.Collapsed;
+                }
             }
         }
 
@@ -107,7 +112,8 @@ namespace AsiErp.Dialogs
                 ProductName = p?.Name ?? string.Empty,
                 Size = p?.Sizes?.FirstOrDefault() ?? string.Empty,
                 Unit = !string.IsNullOrWhiteSpace(p?.Unit) ? p.Unit : "pairs",
-                Qty = 100
+                Qty = 100,
+                CostPrice = p?.Cost ?? 0
             });
         }
 
@@ -135,6 +141,7 @@ namespace AsiErp.Dialogs
                     item.ProductName = p.Name;
                     item.Unit = p.Unit;
                     item.Size = p.Sizes?.FirstOrDefault() ?? "";
+                    if (item.CostPrice <= 0 && p.Cost > 0) item.CostPrice = p.Cost;
 
                     if (Materials.Count == 0 && item.Qty > 0)
                     {
@@ -168,6 +175,7 @@ namespace AsiErp.Dialogs
                         item.Unit = match.Unit;
                         if (string.IsNullOrEmpty(item.Size))
                             item.Size = match.Sizes?.FirstOrDefault() ?? "";
+                        if (item.CostPrice <= 0 && match.Cost > 0) item.CostPrice = match.Cost;
                         cb.SelectedValue = match.Id;
 
                         if (Materials.Count == 0 && item.Qty > 0)
@@ -416,6 +424,18 @@ namespace AsiErp.Dialogs
 
             string status = (CbStatus.SelectedItem as ComboBoxItem)?.Content?.ToString()
                 ?? (!string.IsNullOrWhiteSpace(CbStatus.Text) ? CbStatus.Text.Trim() : "Pending");
+
+            if ((status == "Completed" || status == "Completed This Month") && validItems.Any(x => x.CostPrice <= 0))
+            {
+                if (CostPriceNoticeBorder != null) CostPriceNoticeBorder.Visibility = Visibility.Visible;
+                MessageBox.Show(
+                    "Please enter the Cost Price (₹) for each Finished Product in the table before marking this Work Order as Completed.",
+                    "Cost Price Required",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
             string orderNo = _isEdit ? _existingOrder!.OrderNo : _dataService.NextDocNo("wo", increment: true);
             string id = _isEdit ? _existingOrder!.Id : "w_" + Guid.NewGuid().ToString("N")[..8];
 
@@ -433,7 +453,7 @@ namespace AsiErp.Dialogs
                 Notes = TxtNotes.Text.Trim(),
                 Items = validItems,
                 Materials = validMaterials,
-                IsDone = status == "Completed" || status == "Completed This Month"
+                IsDone = _isEdit ? _existingOrder!.IsDone : false
             };
 
             await _dataService.SaveWorkOrderAsync(wo, !_isEdit);
