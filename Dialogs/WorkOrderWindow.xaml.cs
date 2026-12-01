@@ -142,11 +142,6 @@ namespace AsiErp.Dialogs
                     item.Unit = p.Unit;
                     item.Size = p.Sizes?.FirstOrDefault() ?? "";
                     if (item.CostPrice <= 0 && p.Cost > 0) item.CostPrice = p.Cost;
-
-                    if (Materials.Count == 0 && item.Qty > 0)
-                    {
-                        ApplyRecipeSuggestion(showMessage: false);
-                    }
                 }
             }
         }
@@ -177,11 +172,6 @@ namespace AsiErp.Dialogs
                             item.Size = match.Sizes?.FirstOrDefault() ?? "";
                         if (item.CostPrice <= 0 && match.Cost > 0) item.CostPrice = match.Cost;
                         cb.SelectedValue = match.Id;
-
-                        if (Materials.Count == 0 && item.Qty > 0)
-                        {
-                            ApplyRecipeSuggestion(showMessage: false);
-                        }
                     }
                     else
                     {

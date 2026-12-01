@@ -111,9 +111,6 @@
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                             <TextBlock Text="Raw Material Consumed" FontWeight="Bold" FontSize="13.5" Foreground="#152039" VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="⚡ Recipe" Click="SuggestRecipe_Click" Padding="8,4" Background="#FBF0D6" Foreground="#7A5210" BorderBrush="#E5A62E" BorderThickness="1" Cursor="Hand" FontWeight="SemiBold" FontSize="11" Margin="0,0,6,0">
-                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
-                                </Button>
                                 <Button Content="+ Add Material" Click="AddMat_Click" Padding="8,4" Background="#172443" Foreground="White" BorderThickness="0" Cursor="Hand" FontSize="11">
                                     <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
                                 </Button>
@@ -279,7 +276,7 @@
                                 </DataGridTemplateColumn>
 
                                 <!-- Cost Price (₹) -->
-                                <DataGridTemplateColumn Header="Cost (₹)" Width="82">
+                                <DataGridTemplateColumn Header="Cost Price (₹)" Width="98">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBox Text="{Binding CostPrice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
