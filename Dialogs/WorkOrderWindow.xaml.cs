@@ -415,12 +415,12 @@ namespace AsiErp.Dialogs
             string status = (CbStatus.SelectedItem as ComboBoxItem)?.Content?.ToString()
                 ?? (!string.IsNullOrWhiteSpace(CbStatus.Text) ? CbStatus.Text.Trim() : "Pending");
 
-            if ((status == "Completed" || status == "Completed This Month") && validItems.Any(x => x.CostPrice <= 0))
+            if ((status == "Completed" || status == "Completed This Month") && validItems.Any(x => x.CostPrice <= 0 || x.SellingPrice <= 0))
             {
                 if (CostPriceNoticeBorder != null) CostPriceNoticeBorder.Visibility = Visibility.Visible;
                 MessageBox.Show(
-                    "Please enter the Cost Price (₹) for each Finished Product in the table before marking this Work Order as Completed.",
-                    "Cost Price Required",
+                    "Please enter both Cost Price (₹) and Selling Price (₹) for each Finished Product in the table before marking this Work Order as Completed.",
+                    "Cost & Selling Price Required",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;

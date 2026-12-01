@@ -54,6 +54,7 @@ namespace AsiErp.Models
         private string _unit = "pair";
         private double _qty = 1;
         private double _costPrice = 0;
+        private double _sellingPrice = 0;
 
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged(string prop) => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(prop));
@@ -98,6 +99,13 @@ namespace AsiErp.Models
         {
             get => _costPrice;
             set { if (_costPrice != value) { _costPrice = value; OnPropertyChanged(nameof(CostPrice)); } }
+        }
+
+        [FirestoreProperty("selling")]
+        public double SellingPrice
+        {
+            get => _sellingPrice;
+            set { if (_sellingPrice != value) { _sellingPrice = value; OnPropertyChanged(nameof(SellingPrice)); } }
         }
     }
 

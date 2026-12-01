@@ -827,7 +827,7 @@ namespace AsiErp.Services
                         Unit = !string.IsNullOrWhiteSpace(it.Unit) ? it.Unit.Trim() : (existingProd?.Unit ?? "pair"),
                         Sizes = sizesList,
                         Cost = itemCost,
-                        RetailPrice = existingProd?.RetailPrice ?? 0,
+                        RetailPrice = it.SellingPrice,
                         BulkPrice = existingProd?.BulkPrice ?? 0,
                         DomesticPrice = existingProd?.DomesticPrice ?? 0,
                         ExportPrice = existingProd?.ExportPrice ?? 0,
