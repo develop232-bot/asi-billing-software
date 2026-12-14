@@ -79,5 +79,29 @@ namespace AsiErp.Models
             "gen" => "General Supplies",
             _ => Kind
         };
+
+        public string KindColor => Kind switch
+        {
+            "raw" => "#B45309",
+            "ready" => "#15803D",
+            "gen" => "#7E22CE",
+            _ => "#475569"
+        };
+
+        public string KindBackground => Kind switch
+        {
+            "raw" => "#FEF3C7",
+            "ready" => "#DCFCE7",
+            "gen" => "#F3E8FF",
+            _ => "#F1F5F9"
+        };
+
+        public string KindBorderBrush => Kind switch
+        {
+            "raw" => "#FDE68A",
+            "ready" => "#BBF7D0",
+            "gen" => "#E9D5FF",
+            _ => "#E2E8F0"
+        };
     }
 }

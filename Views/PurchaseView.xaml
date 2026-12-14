@@ -329,8 +329,9 @@
                             <DataGridTemplateColumn Header="Type" Width="125" MinWidth="105">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Padding="6,2" CornerRadius="6" HorizontalAlignment="Left" Background="#EEF2FF">
-                                            <TextBlock Text="{Binding KindLabel}" Foreground="#4338CA" FontSize="10" FontWeight="SemiBold"/>
+                                        <Border Padding="6,2" CornerRadius="6" HorizontalAlignment="Left"
+                                                Background="{Binding KindBackground}" BorderBrush="{Binding KindBorderBrush}" BorderThickness="1">
+                                            <TextBlock Text="{Binding KindLabel}" Foreground="{Binding KindColor}" FontSize="10" FontWeight="SemiBold"/>
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
