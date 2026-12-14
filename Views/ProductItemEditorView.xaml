@@ -73,7 +73,7 @@
                         <ComboBoxItem Content="Raw Material Stock" Tag="raw"/>
                         <ComboBoxItem Content="Finished Product" Tag="mfg"/>
                         <ComboBoxItem Content="Readymade Stock" Tag="ready"/>
-                        <ComboBoxItem Content="General Supplies" Tag="gen"/>
+                        <ComboBoxItem Content="General Stock" Tag="gen"/>
                     </ComboBox>
                 </StackPanel>
             </Border>

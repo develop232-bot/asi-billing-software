@@ -31,7 +31,7 @@
 
                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                     <TextBlock Text="Products" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
-                    <TextBlock Text="Every item lives here: raw material stock and general supplies (not for sale) plus your finished products and readymade stock with retail, domestic and export pricing." FontSize="12" Foreground="#64748B" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="Every item lives here: raw material stock and general stock (not for sale) plus your finished products and readymade stock with retail, domestic and export pricing." FontSize="12" Foreground="#64748B" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </DockPanel>
 
@@ -75,10 +75,10 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 5. General Supplies -->
+                <!-- 5. General Stock -->
                 <Border Background="White" Padding="16,14" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12">
                     <StackPanel>
-                        <TextBlock Text="General Supplies" FontSize="11.5" Foreground="#64748B" FontWeight="SemiBold"/>
+                        <TextBlock Text="General Stock" FontSize="11.5" Foreground="#64748B" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding GeneralItemsCount}" FontSize="24" FontWeight="Bold" Foreground="#D97706" Margin="0,5,0,2"/>
                         <TextBlock Text="{Binding LastGenSku, StringFormat='Last: {0}'}" FontSize="10.5" Foreground="#64748B" FontFamily="Consolas, Segoe UI" FontWeight="SemiBold"/>
                     </StackPanel>
@@ -160,7 +160,7 @@
                                     BorderThickness="1" Cursor="Hand" FontSize="10.5" FontWeight="SemiBold">
                                 <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
                             </Button>
-                            <Button Content="General Supplies" Command="{Binding SetFilterCommand}" CommandParameter="gen" Height="34" Padding="10,0"
+                            <Button Content="General Stock" Command="{Binding SetFilterCommand}" CommandParameter="gen" Height="34" Padding="10,0"
                                     Background="{Binding ActiveFilter, Converter={StaticResource TabActiveBgConv}, ConverterParameter=gen}"
                                     Foreground="{Binding ActiveFilter, Converter={StaticResource TabActiveFgConv}, ConverterParameter=gen}"
                                     BorderBrush="{Binding ActiveFilter, Converter={StaticResource TabActiveBorderConv}, ConverterParameter=gen}"

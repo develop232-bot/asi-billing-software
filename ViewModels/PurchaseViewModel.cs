@@ -215,7 +215,7 @@ namespace AsiErp.ViewModels
         {
             "raw" => "Purchase · Raw Material Stock",
             "ready" => "Purchase · Readymade Stock",
-            "gen" => "Purchase · General Supplies",
+            "gen" => "Purchase · General Stock",
             _ => "Purchase"
         };
 
@@ -224,7 +224,7 @@ namespace AsiErp.ViewModels
             "raw" => "Raw materials purchased from tanneries, fabric mills, sole manufacturers and trim vendors.",
             "ready" => "Finished shoes and uniforms sourced from suppliers for trading or resale.",
             "gen" => "Boxes, plastic covers, hang tags, packaging tape and general factory supplies.",
-            _ => "Vendor bills register across Raw Material Stock, Readymade Stock & General Supplies."
+            _ => "Vendor bills register across Raw Material Stock, Readymade Stock & General Stock."
         };
 
         // ==========================================

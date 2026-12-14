@@ -76,7 +76,7 @@ namespace AsiErp.Models
         {
             "raw" => "Raw Material Stock",
             "ready" => "Readymade Stock",
-            "gen" => "General Supplies",
+            "gen" => "General Stock",
             _ => Kind
         };
 

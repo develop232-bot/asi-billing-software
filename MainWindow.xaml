@@ -198,18 +198,18 @@
                                 </DockPanel>
                             </Button>
 
-                            <!-- Sub-item 3: General Supplies -->
+                            <!-- Sub-item 3: General Stock -->
                             <Button Style="{StaticResource ModernSidebarButton}" Margin="14,1,0,1"
                                     Command="{Binding NavigateCommand}" CommandParameter="pur:gen"
                                     Background="{Binding ActiveRoute, Converter={StaticResource RouteToActiveBgConv}, ConverterParameter=pur:gen}"
                                     BorderBrush="{Binding ActiveRoute, Converter={StaticResource RouteToActiveBorderConv}, ConverterParameter=pur:gen}"
                                     Foreground="{Binding ActiveRoute, Converter={StaticResource RouteToActiveFgConv}, ConverterParameter=pur:gen}"
                                     FontWeight="{Binding ActiveRoute, Converter={StaticResource RouteToActiveFontWeightConv}, ConverterParameter=pur:gen}"
-                                    ToolTip="Packaging, Boxes &amp; General Supplies">
+                                    ToolTip="Packaging, Boxes &amp; General Stock">
                                 <DockPanel LastChildFill="True">
                                     <Border DockPanel.Dock="Left" Width="3" Height="14" CornerRadius="1.5" Background="#38BDF8" Margin="-3,0,8,0"
                                             Visibility="{Binding ActiveRoute, Converter={StaticResource RouteToActiveIndicatorConv}, ConverterParameter=pur:gen}"/>
-                                    <TextBlock Text="General Supplies" VerticalAlignment="Center"/>
+                                    <TextBlock Text="General Stock" VerticalAlignment="Center"/>
                                 </DockPanel>
                             </Button>
                         </StackPanel>
@@ -292,11 +292,11 @@
                                     BorderBrush="{Binding ActiveRoute, Converter={StaticResource RouteToActiveBorderConv}, ConverterParameter=stock:gen}"
                                     Foreground="{Binding ActiveRoute, Converter={StaticResource RouteToActiveFgConv}, ConverterParameter=stock:gen}"
                                     FontWeight="{Binding ActiveRoute, Converter={StaticResource RouteToActiveFontWeightConv}, ConverterParameter=stock:gen}"
-                                    ToolTip="General Supplies Stock">
+                                    ToolTip="General Stock">
                                 <DockPanel LastChildFill="True">
                                     <Border DockPanel.Dock="Left" Width="3" Height="14" CornerRadius="1.5" Background="#38BDF8" Margin="-3,0,8,0"
                                             Visibility="{Binding ActiveRoute, Converter={StaticResource RouteToActiveIndicatorConv}, ConverterParameter=stock:gen}"/>
-                                    <TextBlock Text="General Supplies" VerticalAlignment="Center"/>
+                                    <TextBlock Text="General Stock" VerticalAlignment="Center"/>
                                 </DockPanel>
                             </Button>
                         </StackPanel>
@@ -647,7 +647,7 @@
                     <Separator Margin="0,4" Background="#F1F5F9"/>
                     <Button Content="Raw Material Stock" Command="{Binding NavigateCommand}" CommandParameter="pur:raw" Padding="10,7" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Cursor="Hand"/>
                     <Button Content="Readymade Stock" Command="{Binding NavigateCommand}" CommandParameter="pur:ready" Padding="10,7" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Cursor="Hand"/>
-                    <Button Content="General Supplies" Command="{Binding NavigateCommand}" CommandParameter="pur:gen" Padding="10,7" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Cursor="Hand"/>
+                    <Button Content="General Stock" Command="{Binding NavigateCommand}" CommandParameter="pur:gen" Padding="10,7" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Cursor="Hand"/>
                     <Separator Margin="0,4" Background="#F1F5F9"/>
                     <Button Content="New Work Order" Command="{Binding OpenDialogCommand}" CommandParameter="work_order" Padding="10,7" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Cursor="Hand"/>
                     <Button Content="Add Expense" Command="{Binding OpenDialogCommand}" CommandParameter="expense_add" Padding="10,7" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Cursor="Hand"/>

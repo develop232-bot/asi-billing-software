@@ -72,7 +72,7 @@ namespace AsiErp.Dialogs
             string displayKind = _kind switch
             {
                 "ready" => "Readymade Products",
-                "gen" => "General Supplies",
+                "gen" => "General Stock",
                 _ => "Raw Material"
             };
             TxtTitle.Text = $"New Purchase Bill ({displayKind})";

@@ -798,11 +798,11 @@ namespace AsiErp.ViewModels
                             Id = g.Id,
                             Name = g.Name,
                             Sku = g.Sku ?? "",
-                            Category = "General Supplies",
+                            Category = "General Stock",
                             Unit = g.Unit ?? "pcs",
                             ItemType = "gen",
                             Subtitle = $"SKU: {g.Sku} · Stock: {g.Stock} {g.Unit} · Rate: ₹{g.Rate:N0}",
-                            BadgeText = "General Supplies",
+                            BadgeText = "General Stock",
                             BadgeBg = "#FFFBEB",
                             BadgeFg = "#D97706",
                             OriginalItem = g

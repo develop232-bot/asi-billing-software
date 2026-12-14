@@ -120,7 +120,7 @@ namespace AsiErp.ViewModels
             "raw" => "Raw Material Stock",
             "fg" => "Finished Products",
             "ready" => "Readymade Stock",
-            "gen" => "General Supplies",
+            "gen" => "General Stock",
             _ => "Stock"
         };
 

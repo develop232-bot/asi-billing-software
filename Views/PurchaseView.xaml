@@ -33,7 +33,7 @@
                             <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
                         </Button>
 
-                        <Button Content="+ General Supplies" Command="{Binding NavigateCommand}" CommandParameter="pur:gen"
+                        <Button Content="+ General Stock" Command="{Binding NavigateCommand}" CommandParameter="pur:gen"
                                 Padding="14,7" Background="#2DD4BF" Foreground="#042F2E" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" FontSize="11.5">
                             <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
                         </Button>
@@ -221,7 +221,7 @@
                                             Foreground="{Binding ActiveKind, Converter={StaticResource TabActiveFgConv}, ConverterParameter=ready}"
                                             BorderBrush="{Binding ActiveKind, Converter={StaticResource TabActiveBorderConv}, ConverterParameter=ready}"/>
 
-                                    <Button Content="General Supplies" Command="{Binding SetKindCommand}" CommandParameter="gen"
+                                    <Button Content="General Stock" Command="{Binding SetKindCommand}" CommandParameter="gen"
                                             Style="{StaticResource ChipButtonStyle}"
                                             Background="{Binding ActiveKind, Converter={StaticResource TabActiveBgConv}, ConverterParameter=gen}"
                                             Foreground="{Binding ActiveKind, Converter={StaticResource TabActiveFgConv}, ConverterParameter=gen}"

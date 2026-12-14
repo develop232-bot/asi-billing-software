@@ -475,7 +475,7 @@ namespace AsiErp.Services
                 {
                     "raw" => "Raw Material Stock",
                     "ready" => "Readymade Stock",
-                    _ => "General Supplies"
+                    _ => "General Stock"
                 };
                 list.Add(new ExpenseItem
                 {

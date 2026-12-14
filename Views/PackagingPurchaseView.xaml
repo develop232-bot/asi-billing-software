@@ -23,7 +23,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="Purchase · General Supplies" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
+                    <TextBlock Text="Purchase · General Stock" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
                     <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="#64748B" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
 
@@ -139,7 +139,7 @@
                             <TextBlock Text="Items" FontWeight="Bold" FontSize="14" Foreground="#0F172A" VerticalAlignment="Center"/>
                             <TextBlock Text=" (Boxes, Poly Bags, Cartons, Tapes, Hang Tags, Consumables)" FontSize="11" Foreground="#64748B" Margin="6,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <Button Content="+ Add General Supplies Item" Command="{Binding AddLineCommand}" HorizontalAlignment="Right"
+                        <Button Content="+ Add General Stock Item" Command="{Binding AddLineCommand}" HorizontalAlignment="Right"
                                 Padding="14,6" Background="#0891B2" Foreground="White" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold">
                             <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
                         </Button>
@@ -299,8 +299,8 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Recent General Supplies Bills" FontWeight="Bold" FontSize="15" Foreground="#0F172A"/>
-                            <TextBlock Text="Audit log and invoices of all recent general supplies purchases" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                            <TextBlock Text="Recent General Stock Bills" FontWeight="Bold" FontSize="15" Foreground="#0F172A"/>
+                            <TextBlock Text="Audit log and invoices of all recent general stock purchases" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
                         </StackPanel>
                     </DockPanel>
 

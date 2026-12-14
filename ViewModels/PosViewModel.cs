@@ -906,7 +906,7 @@ namespace AsiErp.ViewModels
 
             try
             {
-                ShowLoaderAction?.Invoke("Deducting Packaging Stock...", "Updating packaging and general supplies in live database...");
+                ShowLoaderAction?.Invoke("Deducting Packaging Stock...", "Updating packaging and general stock in live database...");
                 await Task.Delay(80);
 
                 var deductedDetails = new List<string>();
