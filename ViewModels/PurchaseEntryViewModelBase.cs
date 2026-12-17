@@ -114,7 +114,7 @@ namespace AsiErp.ViewModels
 
         public int CreditDays { get => _creditDays; set => SetField(ref _creditDays, value); }
         public double PaidNow { get => _paidNow; set => SetField(ref _paidNow, value); }
-        public double BalancePayable => Math.Max(0, Math.Round(GrossAmount - PaidNow, 2));
+        public double BalancePayable => Math.Max(0, Math.Round(GrossAmount - PaidNow, 0, MidpointRounding.AwayFromZero));
 
         public double Subtotal { get => _subtotal; protected set => SetField(ref _subtotal, value); }
         public double TaxAmount { get => _taxAmount; protected set => SetField(ref _taxAmount, value); }
@@ -296,9 +296,9 @@ namespace AsiErp.ViewModels
                     tax += l.TaxAmount;
                 }
 
-                Subtotal = Math.Round(sub, 2);
-                TaxAmount = Math.Round(tax, 2);
-                GrossAmount = Math.Round(sub + tax, 2);
+                Subtotal = Math.Round(sub, 0, MidpointRounding.AwayFromZero);
+                TaxAmount = Math.Round(tax, 0, MidpointRounding.AwayFromZero);
+                GrossAmount = Math.Round(sub + tax, 0, MidpointRounding.AwayFromZero);
 
                 if (!IsCredit)
                 {
@@ -384,10 +384,10 @@ namespace AsiErp.ViewModels
                     SaleType = isCredit ? "Credit" : "Cash",
                     CreditDays = creditDays,
                     PaymentDueDate = isCredit ? BillDate.AddDays(creditDays).ToString("yyyy-MM-dd") : BillDate.ToString("yyyy-MM-dd"),
-                    NetAmount = Math.Round(subtotal, 2),
-                    TaxAmount = Math.Round(tax, 2),
-                    GrossAmount = Math.Round(gross, 2),
-                    PaidAmount = Math.Round(paidNow, 2),
+                    NetAmount = Math.Round(subtotal, 0, MidpointRounding.AwayFromZero),
+                    TaxAmount = Math.Round(tax, 0, MidpointRounding.AwayFromZero),
+                    GrossAmount = Math.Round(gross, 0, MidpointRounding.AwayFromZero),
+                    PaidAmount = Math.Round(paidNow, 0, MidpointRounding.AwayFromZero),
                     Lines = validLines
                 };
 
@@ -396,7 +396,7 @@ namespace AsiErp.ViewModels
                 HideLoaderAction?.Invoke();
 
                 var askPrint = MessageBox.Show(
-                    $"Purchase Bill '{purchase.BillNo}' recorded successfully!\n\nVendor: {purchase.Party}\nGross: ₹{purchase.GrossAmount:N2}\nStatus: {purchase.Status}\n\nWould you like to print / preview the inward bill voucher now?",
+                    $"Purchase Bill '{purchase.BillNo}' recorded successfully!\n\nVendor: {purchase.Party}\nGross: ₹{purchase.GrossAmount:N0}\nStatus: {purchase.Status}\n\nWould you like to print / preview the inward bill voucher now?",
                     "Inward Bill Saved",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Information);

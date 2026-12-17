@@ -217,7 +217,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border Background="#F1F5F9" CornerRadius="6" Height="34" Padding="8,0" Margin="2,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding GrossAmount, StringFormat='{}{0:N2}'}"
+                                                <TextBlock Text="{Binding GrossAmount, StringFormat='{}{0:N0}'}"
                                                            FontWeight="Bold" FontSize="12.5" Foreground="#0F172A" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                             </Border>
                                         </DataTemplate>
@@ -274,7 +274,7 @@
 
                         <DockPanel Margin="0,10,0,6" VerticalAlignment="Center">
                             <TextBlock Text="Paid Now (₹):" Foreground="#64748B" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding PaidNow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:F2}'}"
+                            <TextBox Text="{Binding PaidNow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:F0}'}"
                                      Width="130" Height="36" HorizontalAlignment="Right" Padding="8,0" VerticalContentAlignment="Center" TextAlignment="Right" BorderBrush="#CBD5E1" FontWeight="SemiBold"/>
                         </DockPanel>
 
