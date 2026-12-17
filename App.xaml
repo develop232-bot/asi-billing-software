@@ -832,6 +832,7 @@
             <Setter Property="RowHeight" Value="38"/>
             <Setter Property="AutoGenerateColumns" Value="False"/>
             <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserSortColumns" Value="False"/>
             <Setter Property="CanUserResizeColumns" Value="True"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="SelectionMode" Value="Single"/>

@@ -506,7 +506,7 @@ namespace AsiErp.ViewModels
                 }
             }
 
-            foreach (var b in matching.OrderBy(p => ParseBillNum(p.BillNo)))
+            foreach (var b in matching.OrderByDescending(p => DateTime.TryParse(p.Date, out var dt) ? dt : DateTime.MinValue).ThenByDescending(p => ParseBillNum(p.BillNo)))
             {
                 FilteredPurchases.Add(b);
             }

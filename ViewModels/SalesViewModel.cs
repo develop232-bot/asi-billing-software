@@ -403,7 +403,7 @@ namespace AsiErp.ViewModels
             string q = (SearchQuery ?? string.Empty).Trim().ToLowerInvariant();
             var tokens = string.IsNullOrEmpty(q) ? Array.Empty<string>() : q.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-            foreach (var s in _dataService.Sales)
+            foreach (var s in _dataService.Sales.OrderByDescending(s => DateTime.TryParse(s.Date, out var dt) ? dt : DateTime.MinValue).ThenByDescending(s => s.InvoiceNo))
             {
                 bool matchChan = SelectedChannel == "all" || s.Type.Equals(SelectedChannel, StringComparison.OrdinalIgnoreCase);
                 bool matchStat = SelectedStatus == "all" || s.Status.Equals(SelectedStatus, StringComparison.OrdinalIgnoreCase);

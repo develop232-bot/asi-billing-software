@@ -444,8 +444,8 @@ namespace AsiErp.ViewModels
             TotalSkusCount = rawCount + mfgCount + readyCount + genCount;
 
             var sortedCandidates = dateFiltered
-                .OrderBy(r => r.TypeKey switch { "raw" => 1, "mfg" => 2, "ready" => 3, "gen" => 4, _ => 5 })
-                .ThenBy(r => r.SkuSortKey)
+                .OrderByDescending(r => DateTime.TryParse(r.Date, out var dt) ? dt : DateTime.MinValue)
+                .ThenByDescending(r => r.SkuSortKey)
                 .ThenBy(r => r.Name)
                 .ThenBy(r => r.SizeRank)
                 .ToList();

@@ -20,6 +20,7 @@ namespace AsiErp.ViewModels
         public string SkuSortKey => AsiErp.Helpers.NaturalSortHelper.GetSkuSortKey(Sku);
         public string Subtitle { get; set; } = string.Empty;
         public string Unit { get; set; } = string.Empty;
+        public string CreatedAt { get; set; } = string.Empty;
         public double Stock { get; set; }
         public double ReorderLevel { get; set; }
         public double RateOrCost { get; set; }
@@ -291,6 +292,7 @@ namespace AsiErp.ViewModels
                         Stock = totalStock,
                         ReorderLevel = primary.ReorderLevel,
                         RateOrCost = lastCost,
+                        CreatedAt = grp.Max(x => x.CreatedAt ?? "") ?? "",
                         RawItem = primary
                     };
                 }).Where(it => it != null).Select(it => it!).ToList();
@@ -324,6 +326,7 @@ namespace AsiErp.ViewModels
                         Stock = totalStock,
                         ReorderLevel = primary.ReorderLevel,
                         RateOrCost = lastCost,
+                        CreatedAt = grp.Max(x => x.CreatedAt ?? "") ?? "",
                         RawItem = primary
                     };
                 }).Where(it => it != null).Select(it => it!).ToList();
@@ -357,6 +360,7 @@ namespace AsiErp.ViewModels
                         Stock = totalStock,
                         ReorderLevel = primary.ReorderLevel,
                         RateOrCost = lastCost,
+                        CreatedAt = grp.Max(x => x.CreatedAt ?? "") ?? "",
                         RawItem = primary
                     };
                 }).Where(it => it != null).Select(it => it!).ToList();
@@ -390,12 +394,14 @@ namespace AsiErp.ViewModels
                         Stock = totalStock,
                         ReorderLevel = primary.ReorderLevel,
                         RateOrCost = lastCost,
+                        CreatedAt = grp.Max(x => x.CreatedAt ?? "") ?? "",
                         RawItem = primary
                     };
                 }).Where(it => it != null).Select(it => it!).ToList();
             }
 
-            list = list.OrderBy(x => x.SkuSortKey)
+            list = list.OrderByDescending(x => DateTime.TryParse(x.CreatedAt, out var dt) ? dt : DateTime.MinValue)
+                       .ThenByDescending(x => x.SkuSortKey)
                        .ThenBy(x => x.Name)
                        .ThenBy(x => x.SizeRank)
                        .ToList();
