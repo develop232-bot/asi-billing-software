@@ -502,7 +502,7 @@ namespace AsiErp.Dialogs
                             category = isReady ? "Readymade" : "Shoe";
                         }
                         string unit = GetVal(r, "Unit", isReady ? "pcs" : "pair");
-                        string hsn = GetVal(r, "HSN", isReady ? "4202" : "6403");
+                        string hsn = GetVal(r, "HSN");
 
                         double.TryParse(GetVal(r, "Cost", "0"), out double cost);
                         double.TryParse(GetVal(r, "RetailPrice", "0"), out double retail);

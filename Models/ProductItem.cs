@@ -36,7 +36,7 @@ namespace AsiErp.Models
         public List<string> Sizes { get; set; } = new();
 
         [FirestoreProperty("hsn")]
-        public string Hsn { get; set; } = "6403";
+        public string Hsn { get; set; } = string.Empty;
 
         [FirestoreProperty("gst")]
         public double Gst { get; set; } = 5;
