@@ -24,6 +24,7 @@ namespace AsiErp.ViewModels
         public double Stock { get; set; }
         public double ReorderLevel { get; set; }
         public double RateOrCost { get; set; }
+        public string CostPriceDisplay => RateOrCost % 1 != 0 ? $"₹{RateOrCost:#,##0.##}" : $"₹{RateOrCost:N0}";
         public double TotalValue => Stock * RateOrCost;
         public object? RawItem { get; set; }
 
