@@ -74,14 +74,8 @@
                             <ComboBoxItem Content="Pending" IsSelected="True"/>
                             <ComboBoxItem Content="Started"/>
                             <ComboBoxItem Content="In Progress"/>
-                            <ComboBoxItem Content="Completed This Month"/>
                             <ComboBoxItem Content="Completed"/>
                             <ComboBoxItem Content="Overdue"/>
-                            <ComboBoxItem Content="Cutting"/>
-                            <ComboBoxItem Content="Stitching"/>
-                            <ComboBoxItem Content="Lasting &amp; pressing"/>
-                            <ComboBoxItem Content="Finishing"/>
-                            <ComboBoxItem Content="Packing"/>
                         </ComboBox>
                     </StackPanel>
 
