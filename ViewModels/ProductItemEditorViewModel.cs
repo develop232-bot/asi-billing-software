@@ -284,7 +284,56 @@ namespace AsiErp.ViewModels
         public bool IsInwardAdditionMode => _isEditMode && !_isExplicitEditFromTable;
         public bool IsSkuReadOnly => IsInwardAdditionMode;
 
-        public string QuantityFieldLabel => IsInwardAdditionMode ? $"Add Quantity (Stock on Hand: {_originalQuantity:N0}) *" : "Quantity *";
+        public string QuantityFieldLabel => IsInwardAdditionMode
+            ? $"Add Quantity (In Stock: {_originalQuantity:N0}) *"
+            : (_isEditMode ? $"Quantity (In Stock: {_originalQuantity:N0}) *" : "Quantity *");
+
+        private double GetProductInventoryStock(string? sku, string name, string sizeDisplay)
+        {
+            return _dataService.Products
+                .Where(x => ((!string.IsNullOrWhiteSpace(sku) && string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase)) ||
+                             (string.IsNullOrWhiteSpace(sku) && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) &&
+                             string.Equals(x.SizesDisplay, sizeDisplay, StringComparison.OrdinalIgnoreCase))
+                .Sum(x => x.Stock);
+        }
+
+        private double GetRawInventoryStock(string? sku, string name, string size)
+        {
+            return _dataService.RawMaterials
+                .Where(x => ((!string.IsNullOrWhiteSpace(sku) && string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase)) ||
+                             (string.IsNullOrWhiteSpace(sku) && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) &&
+                             string.Equals(x.Size ?? "", size ?? "", StringComparison.OrdinalIgnoreCase))
+                .Sum(x => x.Stock);
+        }
+
+        private double GetGeneralInventoryStock(string? sku, string name, string size)
+        {
+            return _dataService.GeneralItems
+                .Where(x => ((!string.IsNullOrWhiteSpace(sku) && string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase)) ||
+                             (string.IsNullOrWhiteSpace(sku) && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) &&
+                             string.Equals(x.Size ?? "", size ?? "", StringComparison.OrdinalIgnoreCase))
+                .Sum(x => x.Stock);
+        }
+
+        private double GetBestRetailPrice(string? sku, string name, string sizeDisplay)
+        {
+            var sameSize = _dataService.Products
+                .Where(x => ((!string.IsNullOrWhiteSpace(sku) && string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase)) ||
+                             (string.IsNullOrWhiteSpace(sku) && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) &&
+                             string.Equals(x.SizesDisplay, sizeDisplay, StringComparison.OrdinalIgnoreCase) &&
+                             x.RetailPrice > 0)
+                .OrderByDescending(x => x.CreatedAt)
+                .FirstOrDefault();
+            if (sameSize != null) return sameSize.RetailPrice;
+
+            var anySize = _dataService.Products
+                .Where(x => ((!string.IsNullOrWhiteSpace(sku) && string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase)) ||
+                             (string.IsNullOrWhiteSpace(sku) && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) &&
+                             x.RetailPrice > 0)
+                .OrderByDescending(x => x.CreatedAt)
+                .FirstOrDefault();
+            return anySize?.RetailPrice ?? 0;
+        }
 
         public bool IsInwardNoticeVisible => IsInwardAdditionMode && Quantity > 0;
 
@@ -525,24 +574,20 @@ namespace AsiErp.ViewModels
                     Sku = p.Sku ?? "";
                     _originalSku = Sku;
                     Barcode = (string.IsNullOrWhiteSpace(p.Barcode) || p.Barcode == "—" || p.Barcode == "-") ? "" : p.Barcode;
-                    RetailPrice = p.RetailPrice;
-                    SellingPrice = p.RetailPrice;
-                    _originalCostPrice = p.Cost > 0 ? p.Cost : (p.RetailPrice > 0 ? p.RetailPrice * 0.7 : 0);
+                    double resolvedRetail = p.RetailPrice > 0 ? p.RetailPrice : GetBestRetailPrice(p.Sku, p.Name, p.SizesDisplay);
+                    RetailPrice = resolvedRetail;
+                    SellingPrice = resolvedRetail;
+                    _originalCostPrice = p.Cost > 0 ? p.Cost : (resolvedRetail > 0 ? resolvedRetail * 0.7 : 0);
                     CostPrice = _originalCostPrice;
                     BulkPrice = p.BulkPrice;
                     DomesticPrice = p.DomesticPrice;
                     ExportPrice = p.ExportPrice;
 
-                    double totalStock = _dataService.Products
-                        .Where(x => ((!string.IsNullOrWhiteSpace(p.Sku) && x.Sku == p.Sku) ||
-                                    (string.IsNullOrWhiteSpace(p.Sku) && x.Name.Equals(p.Name, StringComparison.OrdinalIgnoreCase))) &&
-                                    string.Equals(x.SizesDisplay, p.SizesDisplay, StringComparison.OrdinalIgnoreCase))
-                        .Sum(x => x.Stock);
+                    double totalStock = GetProductInventoryStock(p.Sku, p.Name, p.SizesDisplay);
                     if (totalStock <= 0) totalStock = p.Stock;
 
                     bool fromStock = _returnRoute.StartsWith("stock:", StringComparison.OrdinalIgnoreCase);
                     double rowDisplayQty = p.RegisteredQty > 0 ? p.RegisteredQty : p.Stock;
-                    double displayStock = (_isExplicitEditFromTable && !fromStock) ? rowDisplayQty : totalStock;
                     Stock = totalStock;
                     Quantity = _isExplicitEditFromTable ? (fromStock ? totalStock : rowDisplayQty) : 0;
                     _originalLoadedQuantity = Quantity;
@@ -552,7 +597,8 @@ namespace AsiErp.ViewModels
                     MediumAlertLevel = p.ReorderLevel * 2;
                     HsnCode = (string.IsNullOrWhiteSpace(p.Hsn) || p.Hsn == "—" || p.Hsn == "-") ? "" : p.Hsn;
                     GstPercent = p.Gst;
-                    ExistingRecordNotice = $"{p.Name} · Size {p.SizesDisplay} (SKU: {p.Sku}) · Current Stock: {displayStock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
+                    ExistingRecordNotice = $"{p.Name} · Size {p.SizesDisplay} (SKU: {p.Sku}) · Current Stock: {totalStock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
+                    OnPropertyChanged(nameof(QuantityFieldLabel));
                     NoticeIsNewVariant = false;
                 }
                 else if (_existingItem is RawMaterialItem r)
@@ -568,16 +614,11 @@ namespace AsiErp.ViewModels
                     SellingPrice = 0;
                     GstPercent = r.Gst;
 
-                    double totalStock = _dataService.RawMaterials
-                        .Where(x => ((!string.IsNullOrWhiteSpace(r.Sku) && x.Sku == r.Sku) ||
-                                    (string.IsNullOrWhiteSpace(r.Sku) && x.Name.Equals(r.Name, StringComparison.OrdinalIgnoreCase))) &&
-                                    string.Equals(x.Size ?? "", r.Size ?? "", StringComparison.OrdinalIgnoreCase))
-                        .Sum(x => x.Stock);
+                    double totalStock = GetRawInventoryStock(r.Sku, r.Name, r.Size ?? "");
                     if (totalStock <= 0) totalStock = r.Stock;
 
                     bool fromStock = _returnRoute.StartsWith("stock:", StringComparison.OrdinalIgnoreCase);
                     double rowDisplayQty = r.RegisteredQty > 0 ? r.RegisteredQty : r.Stock;
-                    double displayStock = (_isExplicitEditFromTable && !fromStock) ? rowDisplayQty : totalStock;
                     Stock = totalStock;
                     Quantity = _isExplicitEditFromTable ? (fromStock ? totalStock : rowDisplayQty) : 0;
                     _originalLoadedQuantity = Quantity;
@@ -589,7 +630,8 @@ namespace AsiErp.ViewModels
                     _originalSku = Sku;
                     HsnCode = (string.IsNullOrWhiteSpace(r.Hsn) || r.Hsn == "—" || r.Hsn == "-") ? "" : r.Hsn;
                     Barcode = (string.IsNullOrWhiteSpace(r.Barcode) || r.Barcode == "—" || r.Barcode == "-") ? "" : r.Barcode;
-                    ExistingRecordNotice = $"{r.Name} · Size {r.SizeDisplay} (SKU: {r.Sku}) · Current Stock: {displayStock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
+                    ExistingRecordNotice = $"{r.Name} · Size {r.SizeDisplay} (SKU: {r.Sku}) · Current Stock: {totalStock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
+                    OnPropertyChanged(nameof(QuantityFieldLabel));
                     NoticeIsNewVariant = false;
                 }
                 else if (_existingItem is GeneralItem g)
@@ -925,22 +967,26 @@ namespace AsiErp.ViewModels
                         Unit = string.IsNullOrWhiteSpace(exactMatch.Unit) ? "pair" : exactMatch.Unit;
                         Sku = exactMatch.Sku ?? "";
                         Barcode = (string.IsNullOrWhiteSpace(exactMatch.Barcode) || exactMatch.Barcode == "—" || exactMatch.Barcode == "-") ? "" : exactMatch.Barcode;
-                        RetailPrice = exactMatch.RetailPrice;
-                        SellingPrice = exactMatch.RetailPrice;
+                        double resolvedRetail = exactMatch.RetailPrice > 0
+                            ? exactMatch.RetailPrice
+                            : GetBestRetailPrice(exactMatch.Sku, exactMatch.Name, exactMatch.SizesDisplay);
+                        RetailPrice = resolvedRetail;
+                        SellingPrice = resolvedRetail;
                         _originalCostPrice = exactMatch.Cost;
                         CostPrice = _originalCostPrice;
                         BulkPrice = exactMatch.BulkPrice;
                         DomesticPrice = exactMatch.DomesticPrice;
                         ExportPrice = exactMatch.ExportPrice;
-                        Stock = exactMatch.Stock;
-                        _originalQuantity = exactMatch.Stock;
+                        double totalStock = GetProductInventoryStock(exactMatch.Sku, exactMatch.Name, exactMatch.SizesDisplay);
+                        Stock = totalStock;
+                        _originalQuantity = totalStock;
                         Quantity = 0;
                         LowAlertLevel = exactMatch.ReorderLevel;
                         MediumAlertLevel = exactMatch.ReorderLevel * 2;
                         HsnCode = (string.IsNullOrWhiteSpace(exactMatch.Hsn) || exactMatch.Hsn == "—" || exactMatch.Hsn == "-") ? "" : exactMatch.Hsn;
                         GstPercent = exactMatch.Gst;
 
-                        ExistingRecordNotice = $"{exactMatch.Name} · Size {exactMatch.SizesDisplay} (SKU: {exactMatch.Sku}) · Current Stock: {exactMatch.Stock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
+                        ExistingRecordNotice = $"{exactMatch.Name} · Size {exactMatch.SizesDisplay} (SKU: {exactMatch.Sku}) · Current Stock: {totalStock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
                         NoticeIsNewVariant = false;
                         Title = $"Edit Product: {exactMatch.Name} ({exactMatch.SizesDisplay})";
                         OnPropertyChanged(nameof(QuantityFieldLabel));
@@ -1026,15 +1072,16 @@ namespace AsiErp.ViewModels
                         _originalCostPrice = exactMatch.Rate;
                         CostPrice = _originalCostPrice;
                         SellingPrice = 0;
-                        Stock = exactMatch.Stock;
-                        _originalQuantity = exactMatch.Stock;
+                        double totalStock = GetRawInventoryStock(exactMatch.Sku, exactMatch.Name, exactMatch.Size ?? "");
+                        Stock = totalStock;
+                        _originalQuantity = totalStock;
                         Quantity = 0;
                         LowAlertLevel = exactMatch.ReorderLevel;
                         MediumAlertLevel = exactMatch.ReorderLevel * 2;
                         HsnCode = (string.IsNullOrWhiteSpace(exactMatch.Hsn) || exactMatch.Hsn == "—" || exactMatch.Hsn == "-") ? "" : exactMatch.Hsn;
                         GstPercent = exactMatch.Gst;
 
-                        ExistingRecordNotice = $"{exactMatch.Name} · Size {exactMatch.SizeDisplay} (SKU: {exactMatch.Sku}) · Current Stock: {exactMatch.Stock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
+                        ExistingRecordNotice = $"{exactMatch.Name} · Size {exactMatch.SizeDisplay} (SKU: {exactMatch.Sku}) · Current Stock: {totalStock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
                         NoticeIsNewVariant = false;
                         Title = $"Edit Product: {exactMatch.Name} ({exactMatch.SizeDisplay})";
                         OnPropertyChanged(nameof(QuantityFieldLabel));
@@ -1119,15 +1166,16 @@ namespace AsiErp.ViewModels
                         _originalCostPrice = exactMatch.Rate;
                         CostPrice = _originalCostPrice;
                         SellingPrice = 0;
-                        Stock = exactMatch.Stock;
-                        _originalQuantity = exactMatch.Stock;
+                        double totalStock = GetGeneralInventoryStock(exactMatch.Sku, exactMatch.Name, exactMatch.Size ?? "");
+                        Stock = totalStock;
+                        _originalQuantity = totalStock;
                         Quantity = 0;
                         LowAlertLevel = exactMatch.ReorderLevel;
                         MediumAlertLevel = exactMatch.ReorderLevel * 2;
                         HsnCode = (string.IsNullOrWhiteSpace(exactMatch.Hsn) || exactMatch.Hsn == "—" || exactMatch.Hsn == "-") ? "" : exactMatch.Hsn;
                         GstPercent = exactMatch.Gst;
 
-                        ExistingRecordNotice = $"{exactMatch.Name} · Size {exactMatch.SizeDisplay} (SKU: {exactMatch.Sku}) · Current Stock: {exactMatch.Stock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
+                        ExistingRecordNotice = $"{exactMatch.Name} · Size {exactMatch.SizeDisplay} (SKU: {exactMatch.Sku}) · Current Stock: {totalStock} {Unit} · Cost: ₹{_originalCostPrice:N0}";
                         NoticeIsNewVariant = false;
                         Title = $"Edit Product: {exactMatch.Name} ({exactMatch.SizeDisplay})";
                         OnPropertyChanged(nameof(QuantityFieldLabel));
@@ -1197,15 +1245,17 @@ namespace AsiErp.ViewModels
                 Sizes = string.Join(",", p.Sizes ?? new List<string>());
                 Sku = p.Sku ?? "";
                 Barcode = (string.IsNullOrWhiteSpace(p.Barcode) || p.Barcode == "—" || p.Barcode == "-") ? "" : p.Barcode;
-                RetailPrice = p.RetailPrice;
-                SellingPrice = p.RetailPrice;
-                CostPrice = p.Cost > 0 ? p.Cost : (p.RetailPrice > 0 ? p.RetailPrice * 0.7 : 0);
+                double resolvedRetail = p.RetailPrice > 0 ? p.RetailPrice : GetBestRetailPrice(p.Sku, p.Name, p.SizesDisplay);
+                RetailPrice = resolvedRetail;
+                SellingPrice = resolvedRetail;
+                CostPrice = p.Cost > 0 ? p.Cost : (resolvedRetail > 0 ? resolvedRetail * 0.7 : 0);
                 BulkPrice = p.BulkPrice;
                 DomesticPrice = p.DomesticPrice;
                 ExportPrice = p.ExportPrice;
-                Stock = p.Stock;
-                Quantity = p.Stock;
-                _originalQuantity = p.Stock;
+                double totalStock = GetProductInventoryStock(p.Sku, p.Name, p.SizesDisplay);
+                Stock = totalStock;
+                Quantity = totalStock;
+                _originalQuantity = totalStock;
                 ReorderLevel = p.ReorderLevel;
                 LowAlertLevel = p.ReorderLevel;
                 MediumAlertLevel = p.ReorderLevel * 2;
