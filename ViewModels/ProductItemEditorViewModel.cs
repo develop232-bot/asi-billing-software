@@ -361,6 +361,32 @@ namespace AsiErp.ViewModels
             }
         }
 
+        private string _costPriceText = "0";
+        public string CostPriceText
+        {
+            get => _costPriceText;
+            set
+            {
+                if (_costPriceText != value)
+                {
+                    _costPriceText = value;
+                    OnPropertyChanged();
+                    double parsed = 0;
+                    if (!string.IsNullOrWhiteSpace(value) &&
+                        double.TryParse(value.Trim(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double v))
+                    {
+                        parsed = v;
+                    }
+                    if (SetField(ref _purchaseRate, parsed, nameof(CostPrice)))
+                    {
+                        OnPropertyChanged(nameof(PurchaseRate));
+                        OnPropertyChanged(nameof(IsInwardCostNoticeVisible));
+                        OnPropertyChanged(nameof(InwardCostNoticeText));
+                    }
+                }
+            }
+        }
+
         public double CostPrice
         {
             get => _purchaseRate;
@@ -368,6 +394,8 @@ namespace AsiErp.ViewModels
             {
                 if (SetField(ref _purchaseRate, value))
                 {
+                    _costPriceText = value.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+                    OnPropertyChanged(nameof(CostPriceText));
                     OnPropertyChanged(nameof(PurchaseRate));
                     OnPropertyChanged(nameof(IsInwardCostNoticeVisible));
                     OnPropertyChanged(nameof(InwardCostNoticeText));
