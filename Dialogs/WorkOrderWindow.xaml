@@ -79,15 +79,10 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <!-- Row 3: Production Started, Production Ended -->
+                    <!-- Row 3: Production Started -->
                     <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,0">
                         <TextBlock Text="Production Started" FontWeight="SemiBold" FontSize="12" Foreground="#48546F" Margin="0,0,0,4"/>
                         <DatePicker x:Name="DpStartDate" Height="36" Padding="4,0" VerticalContentAlignment="Center"/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,12,0">
-                        <TextBlock Text="Production Ended" FontWeight="SemiBold" FontSize="12" Foreground="#48546F" Margin="0,0,0,4"/>
-                        <DatePicker x:Name="DpEndDate" Height="36" Padding="4,0" VerticalContentAlignment="Center"/>
                     </StackPanel>
                 </Grid>
             </Border>
