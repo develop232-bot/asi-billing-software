@@ -152,6 +152,9 @@ namespace AsiErp.Models
         [FirestoreProperty("done")]
         public bool IsDone { get; set; }
 
+        [FirestoreProperty("createdProductIds")]
+        public List<string> CreatedProductIds { get; set; } = new();
+
         public bool IsOverdue => !IsDone && Status != "Completed" && string.Compare(DueDate, DateTime.Now.ToString("yyyy-MM-dd")) < 0;
 
         public string ProductsSummary

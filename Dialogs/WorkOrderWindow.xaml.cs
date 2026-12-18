@@ -54,6 +54,7 @@ namespace AsiErp.Dialogs
                 if (DateTime.TryParse(_existingOrder.OrderDate, out var od)) DpOrderDate.SelectedDate = od;
                 if (DateTime.TryParse(_existingOrder.DueDate, out var dd)) DpDueDate.SelectedDate = dd;
                 if (DateTime.TryParse(_existingOrder.StartDate, out var sd)) DpStartDate.SelectedDate = sd;
+                if (DateTime.TryParse(_existingOrder.EndDate, out var ed)) DpEndDate.SelectedDate = ed;
 
                 foreach (ComboBoxItem itm in CbStatus.Items)
                 {
@@ -65,7 +66,7 @@ namespace AsiErp.Dialogs
                 }
 
                 foreach (var it in _existingOrder.Items)
-                    Items.Add(new WorkOrderItem { ProductId = it.ProductId, ProductName = it.ProductName, Size = it.Size, Unit = it.Unit, Qty = it.Qty });
+                    Items.Add(new WorkOrderItem { ProductId = it.ProductId, ProductName = it.ProductName, Size = it.Size, Unit = it.Unit, Qty = it.Qty, CostPrice = it.CostPrice, SellingPrice = it.SellingPrice });
 
                 foreach (var m in _existingOrder.Materials)
                     Materials.Add(new WorkOrderMaterial { ItemId = m.ItemId, Name = m.Name, Unit = m.Unit, Qty = m.Qty });
@@ -89,6 +90,10 @@ namespace AsiErp.Dialogs
                 if (status != "Pending" && DpStartDate != null && !DpStartDate.SelectedDate.HasValue)
                 {
                     DpStartDate.SelectedDate = DateTime.Now;
+                }
+                if (status == "Completed" && DpEndDate != null && !DpEndDate.SelectedDate.HasValue)
+                {
+                    DpEndDate.SelectedDate = DateTime.Now;
                 }
                 if (CostPriceNoticeBorder != null)
                 {
@@ -433,14 +438,13 @@ namespace AsiErp.Dialogs
                 OrderDate = DpOrderDate.SelectedDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"),
                 DueDate = DpDueDate.SelectedDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.AddDays(7).ToString("yyyy-MM-dd"),
                 StartDate = DpStartDate.SelectedDate?.ToString("yyyy-MM-dd") ?? (status != "Pending" ? DateTime.Now.ToString("yyyy-MM-dd") : ""),
-                EndDate = !string.IsNullOrWhiteSpace(_existingOrder?.EndDate)
-                    ? _existingOrder.EndDate
-                    : ((status == "Completed" || status == "Completed This Month") ? DateTime.Now.ToString("yyyy-MM-dd") : ""),
+                EndDate = DpEndDate.SelectedDate?.ToString("yyyy-MM-dd") ?? ((status == "Completed" || status == "Completed This Month") ? DateTime.Now.ToString("yyyy-MM-dd") : ""),
                 Status = status,
                 Notes = TxtNotes.Text.Trim(),
                 Items = validItems,
                 Materials = validMaterials,
-                IsDone = _isEdit ? _existingOrder!.IsDone : false
+                IsDone = _isEdit ? _existingOrder!.IsDone : false,
+                CreatedProductIds = _isEdit && _existingOrder?.CreatedProductIds != null ? new List<string>(_existingOrder.CreatedProductIds) : new List<string>()
             };
 
             BtnSaveOrder.IsEnabled = false;

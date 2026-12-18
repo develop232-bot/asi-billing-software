@@ -838,6 +838,8 @@ namespace AsiErp.Services
                         Bom = existingProd?.Bom != null ? new List<BomItem>(existingProd.Bom) : new List<BomItem>()
                     };
 
+                    wo.CreatedProductIds ??= new List<string>();
+                    wo.CreatedProductIds.Add(finishedRecord.Id);
                     Products.Insert(0, finishedRecord);
                     if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("products", finishedRecord.Id, finishedRecord);
                     if (Firebase != null) { try { await Firebase.SaveProductAsync(finishedRecord); } catch { } }
@@ -869,6 +871,42 @@ namespace AsiErp.Services
                         rm.Stock = Math.Round(rm.Stock + m.Qty, 2);
                         if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("raw_materials", rm.Id, rm);
                         if (Firebase != null) { try { await Firebase.SaveRawMaterialAsync(rm); } catch { } }
+                    }
+                }
+            }
+
+            if (wo != null && wo.IsDone)
+            {
+                var idsToDelete = new List<string>();
+                if (wo.CreatedProductIds != null && wo.CreatedProductIds.Count > 0)
+                {
+                    idsToDelete.AddRange(wo.CreatedProductIds);
+                }
+                else if (wo.Items != null)
+                {
+                    // Fallback for legacy completed work orders without CreatedProductIds
+                    foreach (var it in wo.Items)
+                    {
+                        var match = Products
+                            .Where(p => p.IsManufactured
+                                && string.Equals(p.Name, it.ProductName, StringComparison.OrdinalIgnoreCase)
+                                && Math.Abs(p.Stock - it.Qty) < 0.01
+                                && (string.IsNullOrWhiteSpace(it.Size) || string.Equals(p.SizesDisplay, it.Size.Trim(), StringComparison.OrdinalIgnoreCase))
+                                && !idsToDelete.Contains(p.Id))
+                            .OrderByDescending(p => !string.IsNullOrWhiteSpace(wo.EndDate) && p.CreatedAt == wo.EndDate ? 1 : 0)
+                            .ThenByDescending(p => p.CreatedAt)
+                            .FirstOrDefault();
+                        if (match != null) idsToDelete.Add(match.Id);
+                    }
+                }
+
+                foreach (var pid in idsToDelete.Distinct())
+                {
+                    Products.RemoveAll(p => p.Id == pid);
+                    if (!IsSampleDataLoaded)
+                    {
+                        SyncQueue.EnqueueDelete("products", pid);
+                        if (Firebase != null) { try { await Firebase.DeleteProductAsync(pid); } catch { } }
                     }
                 }
             }
