@@ -32,7 +32,7 @@ namespace AsiErp.ViewModels
         public string SkuSortKey => AsiErp.Helpers.NaturalSortHelper.GetSkuSortKey(Sku);
         public string HsnDisplay => (!string.IsNullOrWhiteSpace(Hsn) && Hsn != "—" && Hsn != "-") ? Hsn : "—";
         public string BarcodeDisplay => (!string.IsNullOrWhiteSpace(Barcode) && Barcode != "—" && Barcode != "-") ? Barcode : "—";
-        public string CostPriceDisplay => CostPrice > 0 ? $"₹{CostPrice:N0}" : "₹0";
+        public string CostPriceDisplay => CostPrice > 0 ? (CostPrice % 1 != 0 ? $"₹{CostPrice:#,##0.##}" : $"₹{CostPrice:N0}") : "₹0";
         public string SellingPriceDisplay
         {
             get
