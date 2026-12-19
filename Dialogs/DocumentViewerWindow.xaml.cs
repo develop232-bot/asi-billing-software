@@ -160,11 +160,11 @@ namespace AsiErp.Dialogs
                 }).ToList();
                 DgInvoiceLines.ItemsSource = lines;
 
-                TxtSubtotal.Text = $"₹{purchase.NetAmount:N2}";
-                TxtTaxAmount.Text = $"₹{purchase.TaxAmount:N2}";
-                TxtGrossTotal.Text = $"₹{purchase.GrossAmount:N2}";
-                TxtPaidAmount.Text = $"₹{purchase.PaidAmount:N2}";
-                TxtBalanceDue.Text = $"₹{purchase.BalanceAmount:N2}";
+                TxtSubtotal.Text = $"₹{purchase.NetAmount:N0}";
+                TxtTaxAmount.Text = $"₹{purchase.TaxAmount:N0}";
+                TxtGrossTotal.Text = $"₹{purchase.GrossAmount:N0}";
+                TxtPaidAmount.Text = $"₹{purchase.PaidAmount:N0}";
+                TxtBalanceDue.Text = $"₹{purchase.BalanceAmount:N0}";
             }
         }
 

@@ -137,9 +137,9 @@ namespace AsiErp.Models
 
         public void RecalculateLine()
         {
-            double net = Math.Round(_rate, 2);
-            double tax = Math.Round(net * (_gstPercent / 100.0), 2);
-            double gross = Math.Round(net + tax, 2);
+            double net = Math.Round(_rate, 0, MidpointRounding.AwayFromZero);
+            double tax = Math.Round(net * (_gstPercent / 100.0), 0, MidpointRounding.AwayFromZero);
+            double gross = Math.Round(net + tax, 0, MidpointRounding.AwayFromZero);
 
             _netAmount = net;
             _taxAmount = tax;
