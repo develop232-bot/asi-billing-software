@@ -284,6 +284,7 @@
 
                                                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding LineTotal, Converter={StaticResource InrConv}}" FontWeight="Bold" FontSize="13" Foreground="#0F172A" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="{Binding Product.AutoGstRate, StringFormat='GST {0:0.##}%'}" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right"/>
                                                     <TextBlock Text="Bulk Rate Applied" Visibility="{Binding IsBulkRateApplied, Converter={StaticResource BoolToVis}}" FontSize="9" Foreground="#D97706" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                                 </StackPanel>
                                             </DockPanel>
@@ -309,7 +310,7 @@
                                     <TextBlock Text="{Binding TaxableAmount, StringFormat='₹{0:N2}'}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
                                 </DockPanel>
                                 <DockPanel Margin="0,3">
-                                    <TextBlock Text="GST Included:" Foreground="#64748B" FontSize="12"/>
+                                    <TextBlock Text="{Binding GstIncludedLabel}" Foreground="#64748B" FontSize="12"/>
                                     <TextBlock Text="{Binding GstIncluded, StringFormat='₹{0:N2}'}" HorizontalAlignment="Right"/>
                                 </DockPanel>
 

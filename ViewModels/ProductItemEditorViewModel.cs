@@ -1768,31 +1768,31 @@ namespace AsiErp.ViewModels
                         // 1. Update existing prod attributes
                         await _dataService.SaveProductAsync(prod);
 
-                        if (isDirectFullEdit)
+                        string matchSku = !string.IsNullOrWhiteSpace(_originalSku) ? _originalSku : cleanSku;
+                        var otherEntries = _dataService.Products
+                            .Where(x => x.Id != prod.Id &&
+                                ((!string.IsNullOrWhiteSpace(matchSku) && x.Sku.Equals(matchSku, StringComparison.OrdinalIgnoreCase)) ||
+                                 (string.IsNullOrWhiteSpace(matchSku) && x.Name.Equals(trimmedName, StringComparison.OrdinalIgnoreCase))) &&
+                                string.Equals(x.SizesDisplay, prod.SizesDisplay, StringComparison.OrdinalIgnoreCase))
+                            .ToList();
+                        foreach (var other in otherEntries)
                         {
-                            string matchSku = !string.IsNullOrWhiteSpace(_originalSku) ? _originalSku : cleanSku;
-                            var otherEntries = _dataService.Products
-                                .Where(x => x.Id != prod.Id &&
-                                    ((!string.IsNullOrWhiteSpace(matchSku) && x.Sku.Equals(matchSku, StringComparison.OrdinalIgnoreCase)) ||
-                                     (string.IsNullOrWhiteSpace(matchSku) && x.Name.Equals(trimmedName, StringComparison.OrdinalIgnoreCase))) &&
-                                    string.Equals(x.SizesDisplay, prod.SizesDisplay, StringComparison.OrdinalIgnoreCase))
-                                .ToList();
-                            foreach (var other in otherEntries)
+                            bool changed = false;
+                            if (isDirectFullEdit)
                             {
-                                bool changed = false;
                                 if (other.Sku != cleanSku) { other.Sku = cleanSku; changed = true; }
                                 if (other.Name != trimmedName) { other.Name = trimmedName; changed = true; }
                                 if (other.Category != prod.Category) { other.Category = prod.Category; changed = true; }
                                 if (other.SourceType != prod.SourceType) { other.SourceType = prod.SourceType; changed = true; }
                                 if (other.Unit != prod.Unit) { other.Unit = prod.Unit; changed = true; }
-                                if (other.RetailPrice != SellingPrice) { other.RetailPrice = SellingPrice; changed = true; }
-                                if (other.BulkPrice != BulkPrice) { other.BulkPrice = BulkPrice; changed = true; }
-                                if (other.DomesticPrice != DomesticPrice) { other.DomesticPrice = DomesticPrice; changed = true; }
-                                if (other.ExportPrice != ExportPrice) { other.ExportPrice = ExportPrice; changed = true; }
-                                if (other.ReorderLevel != LowAlertLevel) { other.ReorderLevel = LowAlertLevel; changed = true; }
-                                if (other.Gst != GstPercent) { other.Gst = GstPercent; changed = true; }
-                                if (changed) await _dataService.SaveProductAsync(other);
                             }
+                            if (other.RetailPrice != SellingPrice) { other.RetailPrice = SellingPrice; changed = true; }
+                            if (other.BulkPrice != BulkPrice) { other.BulkPrice = BulkPrice; changed = true; }
+                            if (other.DomesticPrice != DomesticPrice) { other.DomesticPrice = DomesticPrice; changed = true; }
+                            if (other.ExportPrice != ExportPrice) { other.ExportPrice = ExportPrice; changed = true; }
+                            if (other.ReorderLevel != LowAlertLevel) { other.ReorderLevel = LowAlertLevel; changed = true; }
+                            if (other.Gst != GstPercent) { other.Gst = GstPercent; changed = true; }
+                            if (changed) await _dataService.SaveProductAsync(other);
                         }
 
                         // 2. If inward addition mode & quantity/cost changed, create a separate record with today's date!

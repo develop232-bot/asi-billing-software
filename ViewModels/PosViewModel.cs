@@ -439,6 +439,18 @@ namespace AsiErp.ViewModels
             }
         }
 
+        public string GstIncludedLabel
+        {
+            get
+            {
+                if (CartItems.Count == 0) return "GST Included:";
+                var distinctRates = CartItems.Select(x => Math.Round(x.Product.AutoGstRate, 2)).Distinct().ToList();
+                return distinctRates.Count == 1
+                    ? $"GST Included ({distinctRates[0]:0.##}%):"
+                    : "GST Included (Mixed):";
+            }
+        }
+
         public string NextBillNo => _dataService.NextDocNo("retail", increment: false);
 
         public Action<string, string>? ShowLoaderAction { get; set; }
@@ -658,7 +670,8 @@ namespace AsiErp.ViewModels
             if (string.IsNullOrWhiteSpace(code)) return false;
             code = code.Trim();
 
-            var prod = BarcodeService.FindProductByBarcodeOrSku(code, _dataService.Products);
+            var prod = BarcodeService.FindProductByBarcodeOrSku(code, _allAvailableProducts)
+                       ?? BarcodeService.FindProductByBarcodeOrSku(code, _dataService.Products);
             if (prod != null)
             {
                 try { System.Media.SystemSounds.Beep.Play(); } catch { }
@@ -717,6 +730,7 @@ namespace AsiErp.ViewModels
             OnPropertyChanged(nameof(GrandTotal));
             OnPropertyChanged(nameof(TaxableAmount));
             OnPropertyChanged(nameof(GstIncluded));
+            OnPropertyChanged(nameof(GstIncludedLabel));
         }
 
         private async void CompleteSale()
