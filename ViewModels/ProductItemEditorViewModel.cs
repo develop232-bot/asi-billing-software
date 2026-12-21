@@ -437,7 +437,13 @@ namespace AsiErp.ViewModels
         public double RetailPrice
         {
             get => _retailPrice;
-            set => SetField(ref _retailPrice, value);
+            set
+            {
+                if (SetField(ref _retailPrice, value))
+                {
+                    OnPropertyChanged(nameof(SellingPrice));
+                }
+            }
         }
 
         public double BulkPrice
