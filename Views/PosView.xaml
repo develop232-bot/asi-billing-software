@@ -305,6 +305,10 @@
                                     <TextBox Text="{Binding DiscountPercent, UpdateSourceTrigger=PropertyChanged}" Width="60" Height="36" HorizontalAlignment="Right" Padding="4,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
                                 </DockPanel>
                                 <DockPanel Margin="0,3">
+                                    <TextBlock Text="Actual Amount (Excl. GST):" Foreground="#64748B" FontSize="12"/>
+                                    <TextBlock Text="{Binding TaxableAmount, StringFormat='₹{0:N2}'}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,3">
                                     <TextBlock Text="GST Included:" Foreground="#64748B" FontSize="12"/>
                                     <TextBlock Text="{Binding GstIncluded, StringFormat='₹{0:N2}'}" HorizontalAlignment="Right"/>
                                 </DockPanel>

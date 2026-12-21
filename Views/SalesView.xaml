@@ -334,7 +334,11 @@
                         <!-- 4. Date -->
                         <DataGridTextColumn Header="Date" Binding="{Binding Date, Converter={StaticResource DateConv}}" Width="80"/>
 
-                        <!-- 5. Amount -->
+                        <!-- 5. Base Amt & GST -->
+                        <DataGridTextColumn Header="Base Amt" Binding="{Binding NetAmount, StringFormat='₹{0:N2}'}" Width="82"/>
+                        <DataGridTextColumn Header="GST" Binding="{Binding TaxAmount, StringFormat='₹{0:N2}'}" Width="72"/>
+
+                        <!-- 6. Amount -->
                         <DataGridTextColumn Header="Amount" Binding="{Binding GrossAmount, Converter={StaticResource InrConv}}" Width="90" FontWeight="Bold"/>
 
                         <!-- 6. Received -->

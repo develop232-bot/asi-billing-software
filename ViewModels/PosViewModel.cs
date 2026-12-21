@@ -421,6 +421,7 @@ namespace AsiErp.ViewModels
         public double Subtotal => CartItems.Sum(x => x.LineTotal);
         public double DiscountAmount => Subtotal * (DiscountPercent / 100.0);
         public double GrandTotal => Math.Max(0, Subtotal - DiscountAmount);
+        public double TaxableAmount => Math.Round(GrandTotal - GstIncluded, 2);
 
         public double GstIncluded
         {
@@ -714,6 +715,7 @@ namespace AsiErp.ViewModels
             OnPropertyChanged(nameof(Subtotal));
             OnPropertyChanged(nameof(DiscountAmount));
             OnPropertyChanged(nameof(GrandTotal));
+            OnPropertyChanged(nameof(TaxableAmount));
             OnPropertyChanged(nameof(GstIncluded));
         }
 
@@ -771,9 +773,9 @@ namespace AsiErp.ViewModels
                     };
                 }).ToList();
 
-                double totalNet = saleLines.Sum(l => l.NetAmount);
-                double totalTax = saleLines.Sum(l => l.TaxAmount);
-                double totalGross = GrandTotal;
+                double totalTax = Math.Round(saleLines.Sum(l => l.TaxAmount), 2);
+                double totalGross = Math.Round(GrandTotal, 2);
+                double totalNet = Math.Round(totalGross - totalTax, 2);
 
                 var newSale = new SaleDoc
                 {

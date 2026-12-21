@@ -604,6 +604,7 @@ namespace AsiErp.Services
                     double deduct = Math.Min(p.Stock, remaining);
                     p.Stock = Math.Round(p.Stock - deduct, 2);
                     remaining -= deduct;
+                    if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("products", p.Id, p);
                     if (Firebase != null && Firebase.IsConnected)
                     {
                         try { await Firebase.SaveProductAsync(p); } catch { }
@@ -617,6 +618,7 @@ namespace AsiErp.Services
                         target.RegisteredQty = target.Stock;
                     }
                     target.Stock = Math.Max(0, Math.Round(target.Stock - remaining, 2));
+                    if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("products", target.Id, target);
                     if (Firebase != null && Firebase.IsConnected)
                     {
                         try { await Firebase.SaveProductAsync(target); } catch { }
@@ -625,6 +627,7 @@ namespace AsiErp.Services
             }
 
             NotifyDataChanged();
+            SaveLocalState();
 
             if (!IsSampleDataLoaded)
             {
@@ -928,7 +931,8 @@ namespace AsiErp.Services
                 var r = RawMaterials.FirstOrDefault(x => x.Id == id);
                 if (r != null)
                 {
-                    r.Stock = Math.Max(0, r.Stock + change);
+                    r.Stock = Math.Max(0, Math.Round(r.Stock + change, 2));
+                    if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("raw_materials", r.Id, r);
                     if (Firebase != null && Firebase.IsConnected) { try { await Firebase.SaveRawMaterialAsync(r); } catch { } }
                 }
             }
@@ -937,7 +941,8 @@ namespace AsiErp.Services
                 var g = GeneralItems.FirstOrDefault(x => x.Id == id);
                 if (g != null)
                 {
-                    g.Stock = Math.Max(0, g.Stock + change);
+                    g.Stock = Math.Max(0, Math.Round(g.Stock + change, 2));
+                    if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("general_items", g.Id, g);
                     if (Firebase != null && Firebase.IsConnected) { try { await Firebase.SaveGeneralItemAsync(g); } catch { } }
                 }
             }
@@ -946,12 +951,40 @@ namespace AsiErp.Services
                 var p = Products.FirstOrDefault(x => x.Id == id);
                 if (p != null)
                 {
-                    p.Stock = Math.Max(0, p.Stock + change);
-                    if (Firebase != null && Firebase.IsConnected) { try { await Firebase.SaveProductAsync(p); } catch { } }
+                    if (change >= 0)
+                    {
+                        p.Stock = Math.Round(p.Stock + change, 2);
+                        if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("products", p.Id, p);
+                        if (Firebase != null && Firebase.IsConnected) { try { await Firebase.SaveProductAsync(p); } catch { } }
+                    }
+                    else
+                    {
+                        double remaining = -change;
+                        var matching = Products
+                            .Where(x => (x.Id == p.Id ||
+                                         (!string.IsNullOrWhiteSpace(p.Sku) && string.Equals(x.Sku, p.Sku, StringComparison.OrdinalIgnoreCase)) ||
+                                         (string.IsNullOrWhiteSpace(p.Sku) && x.Name.Equals(p.Name, StringComparison.OrdinalIgnoreCase))) &&
+                                        string.Equals(x.SizesDisplay, p.SizesDisplay, StringComparison.OrdinalIgnoreCase))
+                            .OrderBy(x => x.Id == p.Id ? 0 : 1)
+                            .ThenBy(x => x.CreatedAt)
+                            .ToList();
+
+                        foreach (var item in matching)
+                        {
+                            if (remaining <= 0) break;
+                            if (item.Stock <= 0) continue;
+                            double deduct = Math.Min(item.Stock, remaining);
+                            item.Stock = Math.Round(item.Stock - deduct, 2);
+                            remaining -= deduct;
+                            if (!IsSampleDataLoaded) SyncQueue.EnqueueSet("products", item.Id, item);
+                            if (Firebase != null && Firebase.IsConnected) { try { await Firebase.SaveProductAsync(item); } catch { } }
+                        }
+                    }
                 }
             }
 
             NotifyDataChanged();
+            SaveLocalState();
         }
 
         private (string prefix, int maxNum, string lastSku, HashSet<string> allSkus) InspectSkuSequence(string type)
@@ -1589,6 +1622,8 @@ namespace AsiErp.Services
             foreach (var grp in grouped)
             {
                 var rep = grp.OrderByDescending(x => x.CreatedAt).First();
+                double resolvedRetail = grp.OrderByDescending(x => x.CreatedAt).FirstOrDefault(x => x.RetailPrice > 0)?.RetailPrice ?? rep.RetailPrice;
+                double resolvedGst = grp.OrderByDescending(x => x.CreatedAt).FirstOrDefault(x => x.Gst > 0)?.Gst ?? rep.Gst;
                 double totalStock = Math.Round(grp.Sum(x => x.Stock), 2);
                 list.Add(new ProductItem
                 {
@@ -1602,14 +1637,14 @@ namespace AsiErp.Services
                     Unit = rep.Unit,
                     Sizes = rep.Sizes != null ? new List<string>(rep.Sizes) : new List<string>(),
                     Cost = rep.Cost,
-                    RetailPrice = rep.RetailPrice,
+                    RetailPrice = resolvedRetail,
                     BulkPrice = rep.BulkPrice,
                     DomesticPrice = rep.DomesticPrice,
                     ExportPrice = rep.ExportPrice,
                     Stock = totalStock,
                     RegisteredQty = Math.Round(grp.Sum(x => x.RegisteredQty > 0 ? x.RegisteredQty : x.Stock), 2),
                     ReorderLevel = rep.ReorderLevel,
-                    Gst = rep.Gst,
+                    Gst = resolvedGst,
                     CreatedAt = rep.CreatedAt
                 });
             }
